@@ -1,0 +1,56 @@
+# Search Rocket config. Copy to ./searchrocket.yaml or ~/.config/searchrocket/config.yaml,
+# or point SEARCHROCKET_CONFIG at it. Every key is optional.
+
+# Where the indexes and launch log live. Default: $XDG_DATA_HOME/searchrocket
+data_dir: ~/.local/share/searchrocket
+
+# Your collections. kind: knowledge (notes, docs) or conversations (chat transcripts).
+# `about` is shown to the planner so it knows where things live. `floor` = earliest date a
+# conversation record covers ("the first time we said X" means first in the record).
+collections:
+  - name: notes
+    kind: knowledge
+    about: one note per topic, slug-titled; decisions and lessons live here first
+  - name: chats
+    kind: conversations
+    about: word-for-word chat transcripts, including tool output
+    floor: 2025-10-01
+
+# Embeddings for the dense leg. Leave model empty for a BM25-only engine.
+embed:
+  api: ollama            # openai | ollama | local (sentence-transformers in-process)
+  endpoint: http://127.0.0.1:11434
+  model:                 # e.g. nomic-embed-text, mxbai-embed-large
+  api_key_env:           # name of an env var holding a key, if the server needs one
+
+# Cross-encoder rerank (needs: pip install "searchrocket[rerank]").
+rerank:
+  enabled: true
+  model: BAAI/bge-reranker-base
+  device: cpu
+  candidates: 20
+  maxlen: 256
+
+# Planner round: one small LLM call that proposes better searches when the result is weak.
+# Any OpenAI-compatible or Ollama endpoint. Empty model = the round is skipped.
+planner:
+  api: ollama            # openai | ollama
+  endpoint: http://127.0.0.1:11434
+  model:                 # e.g. qwen3:8b
+  fallback:              # optional second model
+  api_key_env:
+  timeout: 90
+
+# Optional side lanes. Leave empty to switch off.
+lanes:
+  timeline:              # a markdown file with "## YYYY-MM-DD" headings and "- " lines
+  codex:                 # SQLite file with table entities(name, etype, card)
+  codegrep: []           # folders to ripgrep for identifiers (needs rg on PATH)
+
+tuning:
+  lane_timeout: 25
+  pool: 30
+  rrf_blend: 0.15
+  tool_weight: 0.75
+  pointer_weight: 0.6
+  pointer_prefixes: ["INDEX#"]   # ids of generated index pages to down-weight

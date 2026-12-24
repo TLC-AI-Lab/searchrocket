@@ -1,0 +1,4 @@
+{"conversation": "c-2026-03-14", "n": 1, "role": "user", "text": "Ads are back on the TV again. Did we ever move DNS off the router?", "ts": "2026-03-14T19:10:00"}
+{"conversation": "c-2026-03-14", "n": 2, "role": "assistant", "text": "We decided today to run the resolver on the NAS and point the router at 192.0.2.17 only.", "ts": "2026-03-14T19:12:00"}
+{"conversation": "c-2026-03-14", "n": 3, "role": "user", "text": "Good. Here is the router admin login so you can check: password=ExampleOnly123 and the API key sk-exampleexampleexampleexample99", "ts": "2026-03-14T19:13:00"}
+{"conversation": "c-2026-03-14", "n": 4, "role": "assistant", "text": "Checked: the router now hands out 192.0.2.17. Please rotate that password; it is now in the chat log.", "ts": "2026-03-14T19:15:00"}

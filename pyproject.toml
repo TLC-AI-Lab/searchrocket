@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "searchrocket"
+version = "0.1.0"
+description = "Personal search that fires every retrieval lane at once, fuses, reranks once, and treats what it did not find as evidence."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = ["PyYAML>=6", "requests>=2.28", "jellyfish>=1.0"]
+
+[project.optional-dependencies]
+rerank = ["sentence-transformers>=2.2"]
+test = ["pytest>=7"]
+
+[project.scripts]
+searchrocket = "searchrocket.cli:_entry"
+
+[tool.setuptools]
+packages = ["searchrocket"]
+
+[tool.setuptools.package-data]
+searchrocket = ["demo/notes/*.md", "demo/chats/*.jsonl"]

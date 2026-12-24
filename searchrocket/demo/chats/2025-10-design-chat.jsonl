@@ -1,0 +1,5 @@
+{"conversation": "c-2025-10-08", "n": 1, "role": "user", "text": "Every time I edit a config file and break something I wish I could just roll the whole machine back to an hour ago.", "ts": "2025-10-08T22:01:00"}
+{"conversation": "c-2025-10-08", "n": 2, "role": "assistant", "text": "We could keep a copy of each file before it changes, grouped by time, plus the diff. Rolling back is then restoring every file from one timestamp.", "ts": "2025-10-08T22:02:00"}
+{"conversation": "c-2025-10-08", "n": 3, "role": "user", "text": "Yes. Call it snaprev. Keep it dumb, a shell script.", "ts": "2025-10-08T22:03:00"}
+{"conversation": "c-2025-10-08", "n": 4, "role": "tool", "text": "$ ls /var/snaprev\nls: cannot access '/var/snaprev': No such file or directory", "ts": "2025-10-08T22:04:00"}
+{"conversation": "c-2025-10-08", "n": 5, "role": "assistant", "text": "The folder does not exist yet, so nothing is wired in. I will draft the script next session.", "ts": "2025-10-08T22:05:00"}
