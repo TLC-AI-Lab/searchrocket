@@ -77,3 +77,8 @@ def test_launch_logs_and_reports_off_lanes(corpus):
     assert "not configured" in rep["lanes"]["planner"]["note"]
     assert "off" in rep["lanes"]["timeline"]["note"]
     assert rocket.LOG.exists()
+
+
+def test_ingest_records_collection_kind(corpus):
+    assert lexical.get_state("kind:chats") == "conversations"
+    assert lexical.get_state("kind:notes") == "knowledge"

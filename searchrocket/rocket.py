@@ -126,7 +126,7 @@ _QUOTE_RE = re.compile(r'"([^"]{3,80})"|`([^`]{2,80})`')
 _LEAD_RE = re.compile(
     r"^\s*(?:(?:hey|ok|okay|so|hi)[,\s]+)?"
     r"(?:(?:what|where|when|how|which|who)\s+)?"
-    r"(?:do|did|does|is|was|were|have|has|had|can|could|would|should)?\s*"
+    r"(?:(?:does|did|do|is|was|were|have|has|had|can|could|would|should)\b)?\s*"
     r"(?:we|you|i|it)?\s*(?:ever|already|still|even)?\s*"
     r"(?:know|remember|recall|have|say|said|decide|decided|discuss|discussed|talk|talked|"
     r"mention|mentioned|find|set up|setup|build|built|document|documented|record|recorded|"
@@ -608,8 +608,10 @@ def launch(query: str, top_k: int = 8, scope: Optional[str] = None,
             u["shapes"].append("moment")
     router = get_router()
     all_cols = config.collections() or sorted(lx.stats().get("by_collection", {}))
-    know_cols = [c for c in all_cols if c not in CONV_COLLECTIONS]
-    conv_cols = [c for c in CONV_COLLECTIONS if c in all_cols]
+    # Without a config, a collection ingested from .jsonl chat files counts as conversations.
+    conv_names = CONV_COLLECTIONS or [c for c in all_cols if lx.get_state(f"kind:{c}") == "conversations"]
+    know_cols = [c for c in all_cols if c not in conv_names]
+    conv_cols = [c for c in conv_names if c in all_cols]
     if scope == "conversations":
         know_cols = []
     elif scope == "knowledge":
@@ -764,7 +766,7 @@ def launch(query: str, top_k: int = 8, scope: Optional[str] = None,
                 _by_id = {r["id"]: r for r in pool}
                 confirmed: list[dict] = []   # pool docs a planner lexical query re-found: confirmation, not a dup
                 planner_found: dict[str, list[dict]] = {}   # per planner lexical query -> (cand, lex_mode) it found
-                scope_cols = {"knowledge": know_cols or all_cols, "conversations": conv_cols or CONV_COLLECTIONS,
+                scope_cols = {"knowledge": know_cols or all_cols, "conversations": conv_cols or conv_names,
                               "all": all_cols}
                 for q in planner["plan"]["queries"]:
                     cols = scope_cols.get(q["scope"], all_cols)
@@ -851,9 +853,9 @@ def launch(query: str, top_k: int = 8, scope: Optional[str] = None,
         except Exception as _exc:
             print(f"[PLANNER] round failed: {type(_exc).__name__}: {_exc}")
             lanes_ran["planner"] = {"n": 0, "ms": 0, "note": f"FAILED {type(_exc).__name__}"}
-    tl_days = _load_timeline() if any(r["collection"] in CONV_COLLECTIONS for r in final) else []
+    tl_days = _load_timeline() if any(r["collection"] in conv_names for r in final) else []
     for r in final:
-        if r["collection"] in CONV_COLLECTIONS:
+        if r["collection"] in conv_names:
             r["neighbours"] = _neighbours(lx, r)
             r["weld"] = _timeline_weld(r, tl_days)
         md = r.get("metadata") or {}

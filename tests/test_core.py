@@ -14,6 +14,7 @@ def test_understand_shapes_and_anchors():
 def test_understand_concept_default_and_lead_strip():
     assert rocket.understand("phonetic search ideas")["shapes"] == ["concept"]
     assert rocket.understand("what do we know about phonetic search")["core"] == "phonetic search"
+    assert rocket.understand("where does the backup go")["core"] == "backup go"   # "does" is not "do" + "es"
 
 
 def test_parse_moment():

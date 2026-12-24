@@ -109,6 +109,8 @@ def ingest(collection: str, paths: list[str | Path]) -> dict:
                                                          tag=f"ingest:{collection}")
     n_lex = lexical.upsert(collection, ids, contents, metas)
     lexical.set_state("built_at", time.strftime("%Y-%m-%d %H:%M:%S"))
+    kind = "conversations" if files and all(f.suffix == ".jsonl" for f in files) else "knowledge"
+    lexical.set_state(f"kind:{collection}", kind)
     ok, why = dense.available()
     n_vec = dense.upsert(collection, ids, contents) if ok else 0
     return {"collection": collection, "files": len(files), "chunks": len(docs), "bm25": n_lex,
