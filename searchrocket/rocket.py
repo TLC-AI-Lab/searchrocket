@@ -581,7 +581,7 @@ def _timeline_weld(r: dict, tl_days) -> Optional[str]:
             if key in l:
                 if "session " + key in l:
                     return f"{date} · {l[:150]}"
-                fallback = fallback or f"{date} · {l[:150]} (memory born in this session)"
+                fallback = fallback or f"{date} · {l[:150]} (note born in this session)"
     return fallback
 
 
@@ -668,7 +668,7 @@ def launch(query: str, top_k: int = 8, scope: Optional[str] = None,
                                    "note": f"FAILED {type(exc).__name__}: {exc}"}
                 logger.error("[ROCKET] lane %s failed: %s", name, exc)
 
-    # graph expansion of the top memory hits (needs the reranker to be comparable)
+    # graph expansion of the top linked hits (needs the reranker to be comparable)
     try:
         seeds = [r for r in fuse(lanes, "chat" in u["shapes"])[:8]
                  if (r.get("metadata") or {}).get("out_links") or (r.get("metadata") or {}).get("in_links")][:3]
@@ -679,7 +679,7 @@ def launch(query: str, top_k: int = 8, scope: Optional[str] = None,
                 for e in extra:
                     e["via"] = "graph"
                 lanes["graph"] = extra
-            lanes_ran["graph"] = {"n": len(extra), "ms": 0, "note": f"from {len(seeds)} memory seed(s)"}
+            lanes_ran["graph"] = {"n": len(extra), "ms": 0, "note": f"from {len(seeds)} linked seed(s)"}
     except Exception as exc:
         lanes_ran["graph"] = {"n": 0, "ms": 0, "note": f"FAILED {exc}"}
 
